@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import { Stack, Typography } from '@mui/material';
 import MarkdownMessage from '../ReactMarkdown/ReactMarkdown';
@@ -23,9 +23,7 @@ const ChatMessages: React.FC<ChatMessagesProps> = ({
   lastUserMsgRef,
 }) => {
   //styles
-  useEffect(() => {
-    console.log('ChatMessages rendered');
-  });
+
   const commonStyles = {
     color: '#ededed',
     mb: 3,

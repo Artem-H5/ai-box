@@ -12,7 +12,12 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { useDialog } from '@/app/contexts/DialogContext';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { db } from '@/firebase/config';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import {
+  collection,
+  addDoc,
+  getDocs,
+  serverTimestamp,
+} from 'firebase/firestore';
 
 import { Main, LoginButton } from './style';
 
@@ -43,6 +48,12 @@ const ChatApp = () => {
   }, [messages, isLoading]);
 
   useEffect(() => {
+    if (authContext?.user) {
+      loadMessages(authContext.user.uid);
+    }
+  }, [authContext?.user]);
+
+  useEffect(() => {
     // Знайти останнє повідомлення користувача і прокрутити до нього
     if (lastUserMsgRef.current && messagesContainerRef.current) {
       const top = lastUserMsgRef.current.offsetTop;
@@ -61,6 +72,7 @@ const ChatApp = () => {
       const newMessages = [...messages, newMessage];
       setMessages(newMessages);
       if (authContext?.user) {
+        console.log('Saving to Firestore:', authContext.user.uid, newMessage);
         saveMessage(authContext.user.uid, newMessage); // Зберігаємо в Firestore тільки якщо залогінений
       }
       contactAi(newMessages);
@@ -85,7 +97,6 @@ const ChatApp = () => {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
-      console.log('Enter');
       e.preventDefault();
       handleSend();
     }
@@ -102,10 +113,15 @@ const ChatApp = () => {
         body: JSON.stringify({ messages: messagesArr }),
       });
       const data = await res.json();
-      setMessages((prev) => [
-        ...prev,
-        { id: uuidv4(), role: 'assistant', content: data.content },
-      ]);
+      const assistantMsg = {
+        id: uuidv4(),
+        role: 'assistant',
+        content: data.content,
+      };
+      setMessages((prev) => [...prev, assistantMsg]);
+      if (authContext?.user) {
+        await saveMessage(authContext.user.uid, assistantMsg);
+      }
     } catch (error) {
       console.log('Open AI error:', error);
     } finally {
@@ -126,6 +142,21 @@ const ChatApp = () => {
     } catch (e) {
       console.error('Error saving message:', e);
     }
+  };
+
+  const loadMessages = async (userId: string) => {
+    const messagesRef = collection(db, 'chats', userId, 'messages');
+    const snapshot = await getDocs(messagesRef);
+    const loaded = snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: data.id ?? doc.id,
+        role: data.role ?? '',
+        content: data.content ?? '',
+      };
+    });
+    console.log('Loaded messages from Firestore:', loaded);
+    setMessages(loaded);
   };
 
   const handleDrawerOpen = () => {
