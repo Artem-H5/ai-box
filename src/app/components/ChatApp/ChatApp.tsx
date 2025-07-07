@@ -8,6 +8,7 @@ import ChatDrawer from '../ChatDrawer/ChatDrawer';
 import { Stack, Box, TextField, Divider } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
+import AddCommentIcon from '@mui/icons-material/AddComment';
 
 import { useDialog } from '@/app/contexts/DialogContext';
 import { useAuth } from '@/app/contexts/AuthContext';
@@ -40,6 +41,9 @@ const ChatApp = () => {
   const [isLoading, setIsLoading] = useState(false);
   // const [mounted, setMounted] = useState(false);
 
+  const [chats, setChats] = useState<{ id: string; chatName: string }[]>([]);
+  const [currentChatId, setCurrentChatId] = useState<string | null>(null);
+
   const { openDialog } = useDialog();
 
   useEffect(() => {
@@ -48,10 +52,10 @@ const ChatApp = () => {
   }, [messages, isLoading]);
 
   useEffect(() => {
-    if (authContext?.user) {
-      loadMessages(authContext.user.uid);
+    if (authContext?.user && currentChatId) {
+      loadMessages(authContext.user.uid, currentChatId);
     }
-  }, [authContext?.user]);
+  }, [authContext?.user, currentChatId]);
 
   useEffect(() => {
     // Знайти останнє повідомлення користувача і прокрутити до нього
@@ -63,6 +67,12 @@ const ChatApp = () => {
       });
     }
   }, [messages, isLoading]);
+
+  useEffect(() => {
+    if (authContext?.user) {
+      loadChats(authContext.user.uid);
+    }
+  }, [authContext?.user]);
 
   // if (!mounted) return null;
 
@@ -135,28 +145,67 @@ const ChatApp = () => {
     message: { id: string; role: string; content: string }
   ) => {
     try {
-      await addDoc(collection(db, 'chats', userId, 'messages'), {
-        ...message,
-        createdAt: serverTimestamp(),
-      });
+      if (!currentChatId) {
+        // Якщо чат не вибрано, не завантажуємо повідомлення і очищаємо стан
+        setMessages([]);
+        return;
+      }
+      await addDoc(
+        collection(db, 'chats', userId, 'userChats', currentChatId, 'messages'),
+        {
+          ...message,
+          createdAt: serverTimestamp(),
+        }
+      );
     } catch (e) {
       console.error('Error saving message:', e);
     }
   };
 
-  const loadMessages = async (userId: string) => {
-    const messagesRef = collection(db, 'chats', userId, 'messages');
+  const loadChats = async (userId: string) => {
+    const snap = await getDocs(collection(db, 'chats', userId, 'userChats'));
+    const loaded = snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as { chatName: string }),
+    }));
+    setChats(loaded);
+  };
+
+  const loadMessages = async (userId: string, chatId: string) => {
+    const messagesRef = collection(
+      db,
+      'chats',
+      userId,
+      'userChats',
+      chatId,
+      'messages'
+    );
+
     const snapshot = await getDocs(messagesRef);
     const loaded = snapshot.docs.map((doc) => {
       const data = doc.data();
       return {
-        id: data.id ?? doc.id,
+        id: doc.id,
         role: data.role ?? '',
         content: data.content ?? '',
       };
     });
+
     console.log('Loaded messages from Firestore:', loaded);
     setMessages(loaded);
+  };
+
+  const createChat = async (chatName = 'Новий чат') => {
+    if (!authContext?.user) return;
+    const chatRef = await addDoc(
+      collection(db, 'chats', authContext.user.uid, 'userChats'),
+      { chatName, createdAt: serverTimestamp() }
+    );
+    const newChat = { id: chatRef.id, chatName };
+    setChats((prev) => [...prev, newChat]);
+    setCurrentChatId(chatRef.id);
+    setMessages([]); // порожнє вікно
+    setInputValue('');
   };
 
   const handleDrawerOpen = () => {
@@ -169,7 +218,13 @@ const ChatApp = () => {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <ChatDrawer open={open} handleDrawerClose={handleDrawerClose} />
+      <ChatDrawer
+        open={open}
+        handleDrawerClose={handleDrawerClose}
+        chats={chats}
+        currentChatId={currentChatId}
+        setCurrentChatId={setCurrentChatId}
+      />
       <Main open={open}>
         <IconButton
           color='primary'
@@ -216,6 +271,28 @@ const ChatApp = () => {
               },
             }}
           >
+            <IconButton
+              color='primary'
+              aria-label='new chat'
+              onClick={() => createChat()}
+              sx={{
+                position: 'absolute',
+                top: 10,
+                left: 60,
+                zIndex: 1201,
+                // background: '#23272f',
+                // boxShadow: 2,
+                width: 48,
+                height: 48,
+                borderRadius: '10%',
+                '&:hover': {
+                  background: '#30343c',
+                },
+                ...(open && { left: 10 }),
+              }}
+            >
+              <AddCommentIcon />
+            </IconButton>
             <ChatMessages
               messages={messages}
               isLoading={isLoading}
