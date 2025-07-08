@@ -18,6 +18,8 @@ import {
   addDoc,
   getDocs,
   serverTimestamp,
+  query,
+  orderBy,
 } from 'firebase/firestore';
 
 import { Main, LoginButton } from './style';
@@ -172,16 +174,12 @@ const ChatApp = () => {
   };
 
   const loadMessages = async (userId: string, chatId: string) => {
-    const messagesRef = collection(
-      db,
-      'chats',
-      userId,
-      'userChats',
-      chatId,
-      'messages'
+    const q = query(
+      collection(db, 'chats', userId, 'userChats', chatId, 'messages'),
+      orderBy('createdAt', 'asc')
     );
+    const snapshot = await getDocs(q);
 
-    const snapshot = await getDocs(messagesRef);
     const loaded = snapshot.docs.map((doc) => {
       const data = doc.data();
       return {

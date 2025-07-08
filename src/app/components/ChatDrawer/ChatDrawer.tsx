@@ -1,4 +1,6 @@
 import React, { useEffect } from 'react';
+
+import ChatActionsMenu from '../ChatActionsMenu/ChatActionsMenu';
 import Drawer from '@mui/material/Drawer';
 // import { DrawerHeader, drawerWidth } from './ChatApp.style';
 import IconButton from '@mui/material/IconButton';
@@ -83,6 +85,7 @@ const ChatDrawer: React.FC<Props> = ({
             }}
           >
             <ListItemText primary={el.chatName} />
+            <ChatActionsMenu />
           </ListItem>
         ))}
       </List>
