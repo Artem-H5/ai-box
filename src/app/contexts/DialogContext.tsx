@@ -8,6 +8,7 @@ type DialogContentType =
   | 'verifyEmail'
   | 'signOutConfirm'
   | 'deleteConfirm'
+  | { type: 'deleteChat'; chatName: string; onConfirm: () => void }
   | null;
 
 type DialogContextType = {
@@ -27,7 +28,11 @@ export const DialogProvider = ({ children }: { children: React.ReactNode }) => {
     setContent(content);
     setOpen(true);
   };
-  const closeDialog = () => setOpen(false);
+
+  const closeDialog = () => {
+    setOpen(false);
+    setContent(null);
+  };
 
   return (
     <DialogContext.Provider value={{ open, content, openDialog, closeDialog }}>

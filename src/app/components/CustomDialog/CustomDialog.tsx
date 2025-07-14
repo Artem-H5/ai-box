@@ -6,6 +6,7 @@ import VerifyEmail from '@/app/components/DialogContent/VerifyEmail';
 import Login from '@/app/components/DialogContent/Login';
 import DeleteAccountConfirm from '@/app/components/DialogContent/DeleteAccountConfirm';
 import SignOutConfirm from '@/app/components/DialogContent/SignOutConfirm';
+import DeleteChat from '@/app/components/DialogContent/DeleteChat';
 import { reload } from 'firebase/auth';
 
 import { useDialog } from '@/app/contexts/DialogContext';
@@ -34,11 +35,21 @@ export default function CustomDialog() {
 
   return (
     <Dialog open={open} onClose={closeDialog}>
-      {content === 'register' && <Register />}
-      {content === 'verifyEmail' && <VerifyEmail />}
-      {content === 'login' && <Login />}
-      {content === 'deleteConfirm' && <DeleteAccountConfirm />}
-      {content === 'signOutConfirm' && <SignOutConfirm />}
+      {typeof content === 'string' && content === 'register' && <Register />}
+      {typeof content === 'string' && content === 'verifyEmail' && (
+        <VerifyEmail />
+      )}
+      {typeof content === 'string' && content === 'login' && <Login />}
+      {typeof content === 'string' && content === 'deleteConfirm' && (
+        <DeleteAccountConfirm />
+      )}
+      {typeof content === 'string' && content === 'signOutConfirm' && (
+        <SignOutConfirm />
+      )}
+
+      {typeof content === 'object' && content?.type === 'deleteChat' && (
+        <DeleteChat />
+      )}
     </Dialog>
   );
 }

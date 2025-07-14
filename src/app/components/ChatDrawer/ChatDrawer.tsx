@@ -17,8 +17,12 @@ type Props = {
   open: boolean;
   handleDrawerClose: () => void;
   chats: { id: string; chatName: string }[];
-  setCurrentChatId: (id: string) => void;
+  setCurrentChatId: (id: string | null) => void;
   currentChatId: string | null;
+  loadChats: (userId: string) => void;
+  setMessages: React.Dispatch<
+    React.SetStateAction<{ id: string; role: string; content: string }[]>
+  >;
 };
 
 const drawerWidth = 240;
@@ -38,6 +42,8 @@ const ChatDrawer: React.FC<Props> = ({
   chats,
   setCurrentChatId,
   currentChatId,
+  loadChats,
+  setMessages,
 }) => {
   const theme = useTheme();
 
@@ -84,8 +90,26 @@ const ChatDrawer: React.FC<Props> = ({
                   : 'transparent',
             }}
           >
-            <ListItemText primary={el.chatName} />
-            <ChatActionsMenu />
+            <ListItemText
+              primary={el.chatName}
+              slotProps={{
+                primary: {
+                  sx: {
+                    color: 'rgba(255,255,255,0.87)',
+                  },
+                },
+              }}
+            />
+            <div onClick={(e) => e.stopPropagation()}>
+              <ChatActionsMenu
+                chatId={el.id}
+                chatName={el.chatName}
+                currentChatId={currentChatId}
+                setCurrentChatId={setCurrentChatId}
+                loadChats={loadChats}
+                setMessages={setMessages}
+              />
+            </div>
           </ListItem>
         ))}
       </List>

@@ -1,19 +1,72 @@
 import * as React from 'react';
 
+import { useDialog } from '@/app/contexts/DialogContext';
+import { db } from '@/firebase/config';
+import { collection, getDocs, doc, deleteDoc } from 'firebase/firestore';
+import { useAuth } from '@/app/contexts/AuthContext';
+
 import { MenuItem, Menu, Divider, IconButton } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FileCopyIcon from '@mui/icons-material/FileCopy';
 
-const ChatActionsMenu = () => {
+type Props = {
+  chatId: string | null;
+  chatName: string;
+  currentChatId: string | null;
+  setCurrentChatId: (id: string | null) => void;
+  loadChats: (userId: string) => void;
+  setMessages: React.Dispatch<
+    React.SetStateAction<{ id: string; role: string; content: string }[]>
+  >;
+};
+
+const ChatActionsMenu: React.FC<Props> = ({
+  chatId,
+  chatName,
+  currentChatId,
+  setCurrentChatId,
+  loadChats,
+  setMessages,
+}) => {
+  const authContext = useAuth();
+  const userId = authContext?.user?.uid;
+  const { openDialog } = useDialog();
+
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    event.stopPropagation();
     setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
     setAnchorEl(null);
+  };
+
+  const handleDeleteChat = async (userId: string, chatId: string) => {
+    const messagesRef = collection(
+      db,
+      'chats',
+      userId,
+      'userChats',
+      chatId,
+      'messages'
+    );
+    const messagesSnap = await getDocs(messagesRef);
+
+    const deletions = messagesSnap.docs.map((msgDoc) => deleteDoc(msgDoc.ref));
+    Promise.all(deletions);
+
+    if (userId && chatId) {
+      await deleteDoc(doc(db, 'chats', userId, 'userChats', chatId));
+      console.log('a chat has been deleted');
+      if (chatId === currentChatId) {
+        setCurrentChatId(null);
+        setMessages([]);
+      }
+      loadChats(userId);
+    }
   };
 
   return (
@@ -39,7 +92,18 @@ const ChatActionsMenu = () => {
         </MenuItem>
         <Divider sx={{ my: 0.5 }} />
         <MenuItem
-          onClick={handleClose}
+          onClick={() => {
+            openDialog({
+              type: 'deleteChat',
+              chatName,
+              onConfirm: async () => {
+                if (userId && chatId) {
+                  await handleDeleteChat(userId, chatId);
+                }
+              },
+            });
+            handleClose();
+          }}
           disableRipple
           sx={{ color: 'error.main' }}
         >

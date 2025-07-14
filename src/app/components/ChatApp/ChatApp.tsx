@@ -222,6 +222,8 @@ const ChatApp = () => {
         chats={chats}
         currentChatId={currentChatId}
         setCurrentChatId={setCurrentChatId}
+        loadChats={loadChats}
+        setMessages={setMessages}
       />
       <Main open={open}>
         <IconButton
