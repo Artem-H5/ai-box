@@ -22,8 +22,6 @@ const ChatMessages: React.FC<ChatMessagesProps> = ({
   messagesContainerRef,
   lastUserMsgRef,
 }) => {
-  //styles
-
   const commonStyles = {
     color: '#ededed',
     mb: 3,
@@ -54,7 +52,6 @@ const ChatMessages: React.FC<ChatMessagesProps> = ({
       ref={messagesContainerRef}
     >
       {messages.map((msg) => {
-        // Якщо це останнє повідомлення користувача — додаємо ref
         const isLastUserMsg =
           msg.role === 'user' &&
           messages

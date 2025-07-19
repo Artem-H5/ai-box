@@ -23,7 +23,6 @@ export default function FormDialog() {
       </DialogContent>
       <DialogActions>
         <Button onClick={closeDialog}>OK</Button>
-        {/* <Button type='submit'>Sign Up</Button> */}
       </DialogActions>
     </>
   );

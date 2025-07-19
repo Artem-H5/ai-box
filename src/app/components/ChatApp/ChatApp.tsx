@@ -41,7 +41,6 @@ const ChatApp = () => {
     { id: string; role: string; content: string }[]
   >([]);
   const [isLoading, setIsLoading] = useState(false);
-  // const [mounted, setMounted] = useState(false);
 
   const [chats, setChats] = useState<{ id: string; chatName: string }[]>([]);
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
@@ -49,7 +48,6 @@ const ChatApp = () => {
   const { openDialog } = useDialog();
 
   useEffect(() => {
-    // setMounted(true);
     messagesContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [messages, isLoading]);
 
@@ -60,11 +58,10 @@ const ChatApp = () => {
   }, [authContext?.user, currentChatId]);
 
   useEffect(() => {
-    // Знайти останнє повідомлення користувача і прокрутити до нього
     if (lastUserMsgRef.current && messagesContainerRef.current) {
       const top = lastUserMsgRef.current.offsetTop;
       messagesContainerRef.current.scrollTo({
-        top: top - 12, // 12px відступ зверху (можна змінити)
+        top: top - 12,
         behavior: 'smooth',
       });
     }
@@ -76,8 +73,6 @@ const ChatApp = () => {
     }
   }, [authContext?.user]);
 
-  // if (!mounted) return null;
-
   const handleSend = () => {
     if (inputValue.trim()) {
       const newMessage = { id: uuidv4(), role: 'user', content: inputValue };
@@ -85,27 +80,12 @@ const ChatApp = () => {
       setMessages(newMessages);
       if (authContext?.user) {
         console.log('Saving to Firestore:', authContext.user.uid, newMessage);
-        saveMessage(authContext.user.uid, newMessage); // Зберігаємо в Firestore тільки якщо залогінений
+        saveMessage(authContext.user.uid, newMessage);
       }
       contactAi(newMessages);
       setInputValue('');
     }
   };
-
-  // const handleSend = () => {
-  //   if (inputValue.trim()) {
-  //     const newMessage = { id: uuidv4(), role: 'user', content: inputValue };
-  //     setMessages((prev) => {
-  //       const updated = [...prev, newMessage];
-  //       contactAi(updated); // передаємо актуальний масив
-  //       return updated;
-  //     });
-  //     if (authContext?.user) {
-  //       saveMessage(authContext.user.uid, newMessage);
-  //     }
-  //     setInputValue('');
-  //   }
-  // };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -141,14 +121,12 @@ const ChatApp = () => {
     }
   };
 
-  // Додаємо повідомлення
   const saveMessage = async (
     userId: string,
     message: { id: string; role: string; content: string }
   ) => {
     try {
       if (!currentChatId) {
-        // Якщо чат не вибрано, не завантажуємо повідомлення і очищаємо стан
         setMessages([]);
         return;
       }
@@ -202,7 +180,7 @@ const ChatApp = () => {
     const newChat = { id: chatRef.id, chatName };
     setChats((prev) => [...prev, newChat]);
     setCurrentChatId(chatRef.id);
-    setMessages([]); // порожнє вікно
+    setMessages([]);
     setInputValue('');
   };
 
@@ -235,8 +213,6 @@ const ChatApp = () => {
             top: 10,
             left: 10,
             zIndex: 1201,
-            // background: '#23272f',
-            // boxShadow: 2,
             width: 48,
             height: 48,
             borderRadius: '10%',
@@ -260,7 +236,6 @@ const ChatApp = () => {
           }}
         >
           <Box
-            // className='blurred-window'
             sx={{
               width: '50%',
               maxWidth: '50%',
@@ -280,8 +255,6 @@ const ChatApp = () => {
                 top: 10,
                 left: 60,
                 zIndex: 1201,
-                // background: '#23272f',
-                // boxShadow: 2,
                 width: 48,
                 height: 48,
                 borderRadius: '10%',
@@ -308,7 +281,7 @@ const ChatApp = () => {
                   borderRadius: '16px',
                 },
                 '& .MuiInputBase-input': {
-                  color: '#ededed', // колір тексту
+                  color: '#ededed',
                 },
               }}
               id='outlined-multiline-flexible'

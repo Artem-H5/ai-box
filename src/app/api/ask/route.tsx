@@ -12,12 +12,10 @@ export async function POST(req: Request) {
   const { messages } = await req.json();
 
   const completion = await openai.chat.completions.create({
-    model: 'gpt-4o-mini', // або 'gpt-3.5-turbo', якщо потрібно
+    model: 'gpt-4o-mini',
     messages,
-    // store: true, // якщо потрібно, але ця опція не обов'язкова
   });
 
-  // Повертаємо лише відповідь асистента
   return Response.json({
     content: completion.choices[0].message.content,
     raw: completion,
