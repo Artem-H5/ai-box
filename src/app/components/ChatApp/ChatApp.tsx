@@ -193,15 +193,15 @@ const ChatApp = () => {
     setMessages(loaded);
   };
 
-  const createChat = async (chatName = 'Новий чат') => {
-    if (!authContext?.user) return;
-    const chatRef = await addDoc(
-      collection(db, 'chats', authContext.user.uid, 'userChats'),
-      { chatName, createdAt: serverTimestamp() }
-    );
-    const newChat = { id: chatRef.id, chatName };
-    setChats((prev) => [...prev, newChat]);
-    setCurrentChatId(chatRef.id);
+  const createChat = async () => {
+    // if (!authContext?.user) return;
+    // const chatRef = await addDoc(
+    //   collection(db, 'chats', authContext.user.uid, 'userChats'),
+    //   { chatName, createdAt: serverTimestamp() }
+    // );
+    // const newChat = { id: chatRef.id, chatName };
+    // setChats((prev) => [...prev, newChat]);
+    setCurrentChatId(null);
     setMessages([]);
     setInputValue('');
   };
