@@ -61,7 +61,10 @@ const ChatDrawer: React.FC<Props> = ({
       open={open}
     >
       <DrawerHeader>
-        <IconButton onClick={handleDrawerClose}>
+        <IconButton
+          onClick={handleDrawerClose}
+          sx={{ color: 'rgba(255,255,255,0.87)' }}
+        >
           {theme.direction === 'ltr' ? (
             <ChevronLeftIcon />
           ) : (
@@ -90,6 +93,10 @@ const ChatDrawer: React.FC<Props> = ({
                 primary: {
                   sx: {
                     color: 'rgba(255,255,255,0.87)',
+                    fontSize: '14px',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
                   },
                 },
               }}

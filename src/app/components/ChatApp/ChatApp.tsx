@@ -80,17 +80,18 @@ const ChatApp = () => {
       setMessages(newMessages);
       if (authContext?.user) {
         if (!currentChatId) {
-          const chatName = 'New chat';
+          console.log('New chat? ', !messages.length);
+          console.log('newMessage ', newMessage);
+
+          const chatName = await generateTitle(newMessage);
+
           const chatRef = await addDoc(
             collection(db, 'chats', authContext.user.uid, 'userChats'),
             { chatName, createdAt: serverTimestamp() }
           );
 
           setCurrentChatId(chatRef.id);
-          setChats((prev) => [
-            ...prev,
-            { id: chatRef.id, chatName: 'New chat' },
-          ]);
+          setChats((prev) => [...prev, { id: chatRef.id, chatName }]);
 
           await saveMessage(authContext.user.uid, chatRef.id, newMessage);
           contactAi(newMessages, chatRef.id);
@@ -139,6 +140,35 @@ const ChatApp = () => {
       console.log('Open AI error:', error);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const generateTitle = async (message: {
+    id: string;
+    role: string;
+    content: string;
+  }) => {
+    console.log('Message: ', message);
+    try {
+      const res = await fetch('/api/chat-title', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [message] }),
+      });
+
+      if (!res.ok) {
+        const text = await res.text();
+        console.error('Error response:', text);
+        throw new Error('Failed to generate title');
+      }
+
+      const data = await res.json();
+      console.log(' chat name:', data.content);
+
+      return data.content;
+    } catch (error) {
+      console.log('Creating chat name error:', error);
+      return 'New chat';
     }
   };
 

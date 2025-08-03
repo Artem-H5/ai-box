@@ -78,6 +78,9 @@ const ChatActionsMenu: React.FC<Props> = ({
         aria-expanded={open ? 'true' : undefined}
         aria-haspopup='true'
         onClick={handleClick}
+        sx={{
+          color: 'rgba(255,255,255,0.87)',
+        }}
       >
         <MoreVertIcon />
       </IconButton>
