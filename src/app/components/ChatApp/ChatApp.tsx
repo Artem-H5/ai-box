@@ -25,9 +25,9 @@ import {
 import { Main, LoginButton } from './style';
 
 const ChatApp = () => {
-  useEffect(() => {
-    console.log('ChatApp rendered');
-  });
+  // useEffect(() => {
+  //   console.log('ChatApp rendered');
+  // });
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const lastUserMsgRef = useRef<HTMLDivElement>(null);
 
@@ -73,16 +73,36 @@ const ChatApp = () => {
     }
   }, [authContext?.user]);
 
-  const handleSend = () => {
+  const handleSend = async () => {
     if (inputValue.trim()) {
       const newMessage = { id: uuidv4(), role: 'user', content: inputValue };
       const newMessages = [...messages, newMessage];
       setMessages(newMessages);
       if (authContext?.user) {
+        if (!currentChatId) {
+          const chatName = 'New chat';
+          const chatRef = await addDoc(
+            collection(db, 'chats', authContext.user.uid, 'userChats'),
+            { chatName, createdAt: serverTimestamp() }
+          );
+
+          setCurrentChatId(chatRef.id);
+          setChats((prev) => [
+            ...prev,
+            { id: chatRef.id, chatName: 'New chat' },
+          ]);
+
+          await saveMessage(authContext.user.uid, chatRef.id, newMessage);
+          contactAi(newMessages, chatRef.id);
+        } else {
+          saveMessage(authContext.user.uid, currentChatId, newMessage);
+          contactAi(newMessages, currentChatId);
+        }
+
         console.log('Saving to Firestore:', authContext.user.uid, newMessage);
-        saveMessage(authContext.user.uid, newMessage);
+      } else {
+        contactAi(newMessages);
       }
-      contactAi(newMessages);
       setInputValue('');
     }
   };
@@ -95,7 +115,8 @@ const ChatApp = () => {
   };
 
   const contactAi = async (
-    messagesArr: { id: string; role: string; content: string }[]
+    messagesArr: { id: string; role: string; content: string }[],
+    chatId?: string
   ) => {
     try {
       setIsLoading(true);
@@ -111,8 +132,8 @@ const ChatApp = () => {
         content: data.content,
       };
       setMessages((prev) => [...prev, assistantMsg]);
-      if (authContext?.user) {
-        await saveMessage(authContext.user.uid, assistantMsg);
+      if (authContext?.user && chatId) {
+        await saveMessage(authContext.user.uid, chatId, assistantMsg);
       }
     } catch (error) {
       console.log('Open AI error:', error);
@@ -123,15 +144,16 @@ const ChatApp = () => {
 
   const saveMessage = async (
     userId: string,
+    chatId: string | null,
     message: { id: string; role: string; content: string }
   ) => {
     try {
-      if (!currentChatId) {
+      if (!chatId) {
         setMessages([]);
         return;
       }
       await addDoc(
-        collection(db, 'chats', userId, 'userChats', currentChatId, 'messages'),
+        collection(db, 'chats', userId, 'userChats', chatId, 'messages'),
         {
           ...message,
           createdAt: serverTimestamp(),
@@ -167,7 +189,7 @@ const ChatApp = () => {
       };
     });
 
-    console.log('Loaded messages from Firestore:', loaded);
+    // console.log('Loaded messages from Firestore:', loaded);
     setMessages(loaded);
   };
 

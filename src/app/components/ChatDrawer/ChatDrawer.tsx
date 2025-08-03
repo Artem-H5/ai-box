@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
 import ChatActionsMenu from '../ChatActionsMenu/ChatActionsMenu';
 import Drawer from '@mui/material/Drawer';
@@ -44,10 +44,6 @@ const ChatDrawer: React.FC<Props> = ({
   setMessages,
 }) => {
   const theme = useTheme();
-
-  useEffect(() => {
-    console.log('chats: ', chats);
-  }, [chats]);
 
   return (
     <Drawer
