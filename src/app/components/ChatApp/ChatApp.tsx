@@ -5,10 +5,11 @@ import AccountMenu from '../AccountMenu/AccountMenu';
 import ChatMessages from '../ChatMessages/ChatMessages';
 import ChatDrawer from '../ChatDrawer/ChatDrawer';
 
-import { Stack, Box, TextField, Divider } from '@mui/material';
+import { Stack, Box, TextField, Divider, InputAdornment } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import AddCommentIcon from '@mui/icons-material/AddComment';
+import SendIcon from '@mui/icons-material/Send';
 
 import { useDialog } from '@/app/contexts/DialogContext';
 import { useAuth } from '@/app/contexts/AuthContext';
@@ -344,6 +345,21 @@ const ChatApp = () => {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onKeyDown={handleKeyDown}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position='end'>
+                      <IconButton
+                        color='primary'
+                        onClick={handleSend}
+                        disabled={!inputValue.trim()}
+                      >
+                        <SendIcon />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                },
+              }}
             />
           </Box>
           <Stack
