@@ -22,6 +22,7 @@ type Props = {
   setMessages: React.Dispatch<
     React.SetStateAction<{ id: string; role: string; content: string }[]>
   >;
+  setTone: (tone: string) => void;
 };
 
 const drawerWidth = 240;
@@ -42,6 +43,7 @@ const ChatDrawer: React.FC<Props> = ({
   currentChatId,
   loadChats,
   setMessages,
+  setTone,
 }) => {
   const theme = useTheme();
 
@@ -109,6 +111,7 @@ const ChatDrawer: React.FC<Props> = ({
                 setCurrentChatId={setCurrentChatId}
                 loadChats={loadChats}
                 setMessages={setMessages}
+                setTone={setTone}
               />
             </div>
           </ListItem>

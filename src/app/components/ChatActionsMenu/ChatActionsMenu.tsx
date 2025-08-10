@@ -20,6 +20,7 @@ type Props = {
   setMessages: React.Dispatch<
     React.SetStateAction<{ id: string; role: string; content: string }[]>
   >;
+  setTone: (tone: string) => void;
 };
 
 const ChatActionsMenu: React.FC<Props> = ({
@@ -29,6 +30,7 @@ const ChatActionsMenu: React.FC<Props> = ({
   setCurrentChatId,
   loadChats,
   setMessages,
+  setTone,
 }) => {
   const authContext = useAuth();
   const userId = authContext?.user?.uid;
@@ -64,6 +66,7 @@ const ChatActionsMenu: React.FC<Props> = ({
       if (chatId === currentChatId) {
         setCurrentChatId(null);
         setMessages([]);
+        setTone('Default');
       }
       loadChats(userId);
     }

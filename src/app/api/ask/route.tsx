@@ -9,15 +9,57 @@ const openai = new OpenAI({
 });
 
 export async function POST(req: Request) {
-  const { messages } = await req.json();
+  try {
+    const { messages, tone } = await req.json();
 
-  const completion = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
-    messages,
-  });
+    if (!messages || !Array.isArray(messages)) {
+      return new Response(JSON.stringify({ error: 'Invalid messages array' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
 
-  return Response.json({
-    content: completion.choices[0].message.content,
-    raw: completion,
-  });
+    const systemPrompts = {
+      Default: 'You are a helpful assistant. Answer clearly and friendly.',
+      'Code Assistant':
+        'You are a coding assistant. Provide clear, concise code explanations and examples.',
+      Creative:
+        'You are a creative assistant. Answer imaginatively and with flair.',
+      Concise: 'You are a concise assistant. Give short, to-the-point answers.',
+    };
+
+    const stylePrompt =
+      systemPrompts[tone as keyof typeof systemPrompts] ||
+      systemPrompts.Default;
+
+    const chatMessages = [
+      {
+        role: 'system',
+        content: stylePrompt,
+      },
+      ...messages,
+    ];
+
+    const completion = await openai.chat.completions.create({
+      model: 'gpt-4o-mini',
+      messages: chatMessages,
+    });
+
+    return new Response(
+      JSON.stringify({
+        content: completion.choices[0].message.content,
+        raw: completion,
+      }),
+      {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+  } catch (error) {
+    console.error('Error in /api handler:', error);
+    return new Response(JSON.stringify({ error: 'Internal Server Error' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
 }

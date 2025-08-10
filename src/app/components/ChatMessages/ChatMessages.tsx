@@ -84,7 +84,7 @@ const ChatMessages: React.FC<ChatMessagesProps> = ({
             py: 1,
           }}
         >
-          Генерую відповідь..
+          Generating response..
         </Typography>
       )}
     </Stack>

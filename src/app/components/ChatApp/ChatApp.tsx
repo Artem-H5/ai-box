@@ -5,7 +5,17 @@ import AccountMenu from '../AccountMenu/AccountMenu';
 import ChatMessages from '../ChatMessages/ChatMessages';
 import ChatDrawer from '../ChatDrawer/ChatDrawer';
 
-import { Stack, Box, TextField, Divider, InputAdornment } from '@mui/material';
+import {
+  Stack,
+  Box,
+  TextField,
+  Divider,
+  InputAdornment,
+  MenuItem,
+} from '@mui/material';
+import FormControl from '@mui/material/FormControl';
+import Select, { SelectChangeEvent } from '@mui/material/Select';
+
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import AddCommentIcon from '@mui/icons-material/AddComment';
@@ -15,9 +25,11 @@ import { useDialog } from '@/app/contexts/DialogContext';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { db } from '@/firebase/config';
 import {
+  doc,
   collection,
   addDoc,
   getDocs,
+  updateDoc,
   serverTimestamp,
   query,
   orderBy,
@@ -45,6 +57,8 @@ const ChatApp = () => {
 
   const [chats, setChats] = useState<{ id: string; chatName: string }[]>([]);
   const [currentChatId, setCurrentChatId] = useState<string | null>(null);
+
+  const [tone, setTone] = useState<string>('Default');
 
   const { openDialog } = useDialog();
 
@@ -81,24 +95,22 @@ const ChatApp = () => {
       setMessages(newMessages);
       if (authContext?.user) {
         if (!currentChatId) {
-          console.log('New chat? ', !messages.length);
-          console.log('newMessage ', newMessage);
-
           const chatName = await generateTitle(newMessage);
 
           const chatRef = await addDoc(
             collection(db, 'chats', authContext.user.uid, 'userChats'),
-            { chatName, createdAt: serverTimestamp() }
+            { chatName, stylePrompt: tone, createdAt: serverTimestamp() }
           );
 
           setCurrentChatId(chatRef.id);
           setChats((prev) => [...prev, { id: chatRef.id, chatName }]);
 
           await saveMessage(authContext.user.uid, chatRef.id, newMessage);
-          contactAi(newMessages, chatRef.id);
+          contactAi(newMessages, chatRef.id, tone);
         } else {
+          await updateChatStyle(authContext.user.uid, currentChatId, tone);
           saveMessage(authContext.user.uid, currentChatId, newMessage);
-          contactAi(newMessages, currentChatId);
+          contactAi(newMessages, currentChatId, tone);
         }
 
         console.log('Saving to Firestore:', authContext.user.uid, newMessage);
@@ -107,6 +119,15 @@ const ChatApp = () => {
       }
       setInputValue('');
     }
+  };
+
+  const updateChatStyle = async (
+    userId: string,
+    chatId: string,
+    newTone: string
+  ) => {
+    const chatDocRef = doc(db, 'chats', userId, 'userChats', chatId);
+    await updateDoc(chatDocRef, { stylePrompt: newTone });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -118,14 +139,15 @@ const ChatApp = () => {
 
   const contactAi = async (
     messagesArr: { id: string; role: string; content: string }[],
-    chatId?: string
+    chatId?: string,
+    tone?: string
   ) => {
     try {
       setIsLoading(true);
       const res = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: messagesArr }),
+        body: JSON.stringify({ messages: messagesArr, tone }),
       });
       const data = await res.json();
       const assistantMsg = {
@@ -220,21 +242,21 @@ const ChatApp = () => {
       };
     });
 
-    // console.log('Loaded messages from Firestore:', loaded);
+    const chatDoc = await getDocs(collection(db, 'chats', userId, 'userChats'));
+    const chatData = chatDoc.docs.find((doc) => doc.id === chatId)?.data();
+
+    if (chatData?.stylePrompt) {
+      setTone(chatData.stylePrompt);
+    }
+
     setMessages(loaded);
   };
 
   const createChat = async () => {
-    // if (!authContext?.user) return;
-    // const chatRef = await addDoc(
-    //   collection(db, 'chats', authContext.user.uid, 'userChats'),
-    //   { chatName, createdAt: serverTimestamp() }
-    // );
-    // const newChat = { id: chatRef.id, chatName };
-    // setChats((prev) => [...prev, newChat]);
     setCurrentChatId(null);
     setMessages([]);
     setInputValue('');
+    setTone('Default');
   };
 
   const handleDrawerOpen = () => {
@@ -255,6 +277,7 @@ const ChatApp = () => {
         setCurrentChatId={setCurrentChatId}
         loadChats={loadChats}
         setMessages={setMessages}
+        setTone={setTone}
       />
       <Main open={open}>
         <IconButton
@@ -325,42 +348,92 @@ const ChatApp = () => {
               messagesContainerRef={messagesContainerRef}
               lastUserMsgRef={lastUserMsgRef}
             />
-            <TextField
-              sx={{
-                width: '100%',
-                backgroundColor: '#30343c',
-                borderRadius: '16px',
-                '& .MuiOutlinedInput-root': {
+            <Box>
+              <TextField
+                sx={{
+                  width: '100%',
+                  backgroundColor: '#30343c',
                   borderRadius: '16px',
-                },
-                '& .MuiInputBase-input': {
-                  color: '#ededed',
-                },
-              }}
-              id='outlined-multiline-flexible'
-              name='chat-message'
-              multiline
-              maxRows={4}
-              placeholder='Ask me'
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={handleKeyDown}
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <InputAdornment position='end'>
-                      <IconButton
-                        color='primary'
-                        onClick={handleSend}
-                        disabled={!inputValue.trim()}
-                      >
-                        <SendIcon />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                },
-              }}
-            />
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: '16px',
+                  },
+                  '& .MuiInputBase-input': {
+                    color: '#ededed',
+                  },
+                }}
+                id='outlined-multiline-flexible'
+                name='chat-message'
+                multiline
+                maxRows={4}
+                placeholder='Ask me'
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={handleKeyDown}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position='end'>
+                        <FormControl
+                          sx={{
+                            m: 1,
+                            minWidth: 120,
+                            textAlign: 'right',
+                          }}
+                        >
+                          <Select
+                            defaultValue={'Default'}
+                            value={tone}
+                            onChange={(e: SelectChangeEvent) =>
+                              setTone(e.target.value)
+                            }
+                            displayEmpty
+                            sx={{
+                              height: 36,
+                              borderRadius: '16px',
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                border: 'none',
+                              },
+                              color: '#ededed',
+                              backgroundColor: '#30343cff',
+                              '&:hover': {
+                                backgroundColor: '#3a3f47',
+                              },
+                              '& .MuiSelect-icon': {
+                                color: '#ededed',
+                              },
+                            }}
+                            MenuProps={{
+                              PaperProps: {
+                                sx: {
+                                  backgroundColor: '#2c2f36',
+                                  color: '#ededed',
+                                  borderRadius: '12px',
+                                  boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                                },
+                              },
+                            }}
+                          >
+                            <MenuItem value={'Default'}>⚙️ Default</MenuItem>
+                            <MenuItem value={'Code Assistant'}>
+                              💻 Code Assistant
+                            </MenuItem>
+                            <MenuItem value={'Creative'}>🎨 Creative</MenuItem>
+                            <MenuItem value={'Concise'}>✂️ Concise</MenuItem>
+                          </Select>
+                        </FormControl>
+                        <IconButton
+                          color='primary'
+                          onClick={handleSend}
+                          disabled={!inputValue.trim()}
+                        >
+                          <SendIcon />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            </Box>
           </Box>
           <Stack
             direction='row'
