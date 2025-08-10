@@ -20,6 +20,7 @@ import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import AddCommentIcon from '@mui/icons-material/AddComment';
 import SendIcon from '@mui/icons-material/Send';
+import { RingLoader } from 'react-spinners';
 
 import { useDialog } from '@/app/contexts/DialogContext';
 import { useAuth } from '@/app/contexts/AuthContext';
@@ -421,13 +422,20 @@ const ChatApp = () => {
                             <MenuItem value={'Concise'}>✂️ Concise</MenuItem>
                           </Select>
                         </FormControl>
-                        <IconButton
-                          color='primary'
-                          onClick={handleSend}
-                          disabled={!inputValue.trim()}
-                        >
-                          <SendIcon />
-                        </IconButton>
+                        {isLoading ? (
+                          <RingLoader
+                            color='rgba(0, 255, 200, 0.6)'
+                            size={40}
+                          />
+                        ) : (
+                          <IconButton
+                            color='primary'
+                            onClick={handleSend}
+                            disabled={!inputValue.trim()}
+                          >
+                            <SendIcon />
+                          </IconButton>
+                        )}
                       </InputAdornment>
                     ),
                   },
