@@ -12,11 +12,23 @@ import { RingLoader } from 'react-spinners';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { db } from '@/firebase/config';
 import {
+  MemoryFact,
+  normalizeStoredMemory,
+  normalizeApiExtractedFacts,
+  toMemoryFacts,
+  dedupeNewFacts,
+  pickEvictionCandidate,
+} from '@/app/lib/memory';
+import {
   doc,
   collection,
   addDoc,
   updateDoc,
   serverTimestamp,
+  setDoc,
+  arrayUnion,
+  getDoc,
+  arrayRemove,
 } from 'firebase/firestore';
 
 type Props = {
@@ -52,6 +64,24 @@ const ChatControls: React.FC<Props> = ({
 }) => {
   const authContext = useAuth();
 
+  const loadUserMemory = async (userId: string): Promise<MemoryFact[]> => {
+    try {
+      const userDocRef = doc(db, 'chats', userId);
+      const userDoc = await getDoc(userDocRef);
+      const docData = userDoc.exists()
+        ? (userDoc.data() as Record<string, unknown>)
+        : undefined;
+      const memoryUnknown =
+        docData && 'memory' in docData
+          ? (docData.memory as unknown)
+          : undefined;
+      return normalizeStoredMemory(memoryUnknown);
+    } catch (e) {
+      console.error('Error loading memory:', e);
+      return [] as MemoryFact[];
+    }
+  };
+
   const handleSend = async () => {
     if (inputValue.trim()) {
       const newMessage = { id: uuidv4(), role: 'user', content: inputValue };
@@ -70,11 +100,11 @@ const ChatControls: React.FC<Props> = ({
           setChats((prev) => [...prev, { id: chatRef.id, chatName }]);
 
           await saveMessage(authContext.user.uid, chatRef.id, newMessage);
-          contactAi(newMessages, chatRef.id, tone);
+          contactAi(newMessages, chatRef.id, tone, authContext.user.uid);
         } else {
           await updateChatStyle(authContext.user.uid, currentChatId, tone);
           saveMessage(authContext.user.uid, currentChatId, newMessage);
-          contactAi(newMessages, currentChatId, tone);
+          contactAi(newMessages, currentChatId, tone, authContext.user.uid);
         }
 
         console.log('Saving to Firestore:', authContext.user.uid, newMessage);
@@ -104,24 +134,118 @@ const ChatControls: React.FC<Props> = ({
   const contactAi = async (
     messagesArr: { id: string; role: string; content: string }[],
     chatId?: string,
-    tone?: string
+    tone?: string,
+    userId?: string
   ) => {
     try {
       setIsLoading(true);
+
+      let payloadMessages = messagesArr;
+      if (authContext?.user) {
+        const facts = await loadUserMemory(authContext.user.uid);
+        if (facts.length > 0) {
+          const memorySystemMsgs = facts.map((fact) => ({
+            id: uuidv4(),
+            role: 'system',
+            content: `Remember: ${fact.text}`,
+          }));
+          payloadMessages = [...memorySystemMsgs, ...payloadMessages];
+        }
+      }
       const res = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: messagesArr, tone }),
+        body: JSON.stringify({
+          messages: payloadMessages,
+          tone,
+          analyzeMemory: true,
+          userId,
+        }),
       });
-      const data = await res.json();
+      const data: unknown = await res.json();
+      console.log('Data: ', data);
+      let content = '';
+      if (data && typeof data === 'object' && 'content' in data) {
+        const maybeContent = (data as { content?: unknown }).content;
+        if (typeof maybeContent === 'string') {
+          content = maybeContent;
+        }
+      }
       const assistantMsg = {
         id: uuidv4(),
         role: 'assistant',
-        content: data.content,
+        content,
       };
       setMessages((prev) => [...prev, assistantMsg]);
       if (authContext?.user && chatId) {
         await saveMessage(authContext.user.uid, chatId, assistantMsg);
+
+        try {
+          let extractedFactsUnknown: unknown = undefined;
+          if (data && typeof data === 'object' && 'extractedFacts' in data) {
+            extractedFactsUnknown = (data as { extractedFacts?: unknown })
+              .extractedFacts;
+          }
+          const normalizedExtracted = normalizeApiExtractedFacts(
+            extractedFactsUnknown
+          );
+          if (normalizedExtracted.length > 0) {
+            const now = Date.now();
+            const newFacts: MemoryFact[] = toMemoryFacts(
+              normalizedExtracted,
+              now
+            );
+
+            if (newFacts.length > 0) {
+              const MAX_MEMORY_ITEMS = 10;
+
+              const existing = await loadUserMemory(authContext.user.uid);
+              console.log('Existing: ', existing);
+              if (existing.length < MAX_MEMORY_ITEMS) {
+                const toAdd = dedupeNewFacts(existing, newFacts);
+                if (toAdd.length > 0) {
+                  const userDocRef = doc(db, 'chats', authContext.user.uid);
+                  await setDoc(
+                    userDocRef,
+                    { memory: arrayUnion(...toAdd) },
+                    { merge: true }
+                  );
+                }
+              } else {
+                console.log('Max memory items reached');
+                const userDocRef = doc(db, 'chats', authContext.user.uid);
+                const userDoc = await getDoc(userDocRef);
+                const userDocData = userDoc.data() as
+                  | Record<string, unknown>
+                  | undefined;
+                const currentMemoryUnknown =
+                  userDocData && 'memory' in userDocData
+                    ? (userDocData.memory as unknown)
+                    : undefined;
+                const existingAll = normalizeStoredMemory(currentMemoryUnknown);
+                const toDelete = pickEvictionCandidate(existingAll);
+
+                if (toDelete) {
+                  await updateDoc(userDocRef, {
+                    memory: arrayRemove(toDelete),
+                  });
+
+                  const toAdd = dedupeNewFacts(existing, newFacts);
+
+                  if (toAdd.length > 0) {
+                    await updateDoc(userDocRef, {
+                      memory: arrayUnion(...toAdd),
+                    });
+                  }
+                } else {
+                  console.log('Cannot delete message wih high importance');
+                }
+              }
+            }
+          }
+        } catch (e) {
+          console.error('Error saving memory:', e);
+        }
       }
     } catch (error) {
       console.log('Open AI error:', error);
@@ -135,7 +259,6 @@ const ChatControls: React.FC<Props> = ({
     role: string;
     content: string;
   }) => {
-    console.log('Message: ', message);
     try {
       const res = await fetch('/api/chat-title', {
         method: 'POST',
@@ -150,7 +273,6 @@ const ChatControls: React.FC<Props> = ({
       }
 
       const data = await res.json();
-      console.log(' chat name:', data.content);
 
       return data.content;
     } catch (error) {
@@ -169,10 +291,14 @@ const ChatControls: React.FC<Props> = ({
         setMessages([]);
         return;
       }
+      const safeMessage = {
+        ...message,
+        content: typeof message.content === 'string' ? message.content : '',
+      };
       await addDoc(
         collection(db, 'chats', userId, 'userChats', chatId, 'messages'),
         {
-          ...message,
+          ...safeMessage,
           createdAt: serverTimestamp(),
         }
       );
