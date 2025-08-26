@@ -14,6 +14,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 
 import { useDialog } from '@/app/contexts/DialogContext';
 import { Typography } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 
 const schema = yup
   .object({
@@ -31,6 +32,7 @@ const schema = yup
 type FormData = yup.InferType<typeof schema>;
 
 export default function FormDialog() {
+  const { t } = useTranslation('common');
   const {
     register,
     handleSubmit,
@@ -51,18 +53,15 @@ export default function FormDialog() {
   };
   return (
     <>
-      <DialogTitle>Log In</DialogTitle>
+      <DialogTitle>{t('login')}</DialogTitle>
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent>
-          <DialogContentText>
-            To log in to your account, please enter your email address and
-            password.
-          </DialogContentText>
+          <DialogContentText>{t('login instructions')}</DialogContentText>
           <TextField
             autoFocus
             margin='dense'
             id='email'
-            label='Email Address'
+            label={t('email address')}
             fullWidth
             variant='standard'
             {...register('email')}
@@ -72,7 +71,7 @@ export default function FormDialog() {
           <TextField
             margin='dense'
             id='password'
-            label='Password'
+            label={t('password')}
             fullWidth
             variant='standard'
             {...register('password')}
@@ -81,17 +80,17 @@ export default function FormDialog() {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDialog}>Cancel</Button>
-          <Button type='submit'>Log In</Button>
+          <Button onClick={closeDialog}>{t('cancel')}</Button>
+          <Button type='submit'>{t('login')}</Button>
         </DialogActions>
         <Typography variant='body1' mt={1} mb={2} pl={3}>
-          Do not have an account?
+          {t('no account question')}
           <Button
             variant='text'
             onClick={() => openDialog('register')}
             sx={{ textTransform: 'none', padding: 0 }}
           >
-            Sign Up
+            {t('sign up')}
           </Button>
         </Typography>
       </form>

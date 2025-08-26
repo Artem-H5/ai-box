@@ -13,6 +13,7 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
 import { useDialog } from '@/app/contexts/DialogContext';
+import { useTranslation } from 'react-i18next';
 
 const schema = yup
   .object({
@@ -35,6 +36,7 @@ type FormData = yup.InferType<typeof schema>;
 
 export default function FormDialog() {
   const { openDialog, closeDialog } = useDialog();
+  const { t } = useTranslation('common');
 
   const {
     register,
@@ -54,19 +56,15 @@ export default function FormDialog() {
   };
   return (
     <>
-      <DialogTitle>Sign Up</DialogTitle>
+      <DialogTitle>{t('sign up')}</DialogTitle>
       <form onSubmit={handleSubmit(onSubmit)}>
         <DialogContent>
-          <DialogContentText>
-            To create an account, please enter your email address and create a
-            password. We will send you a confirmation email to complete your
-            registration.
-          </DialogContentText>
+          <DialogContentText>{t('register instructions')}</DialogContentText>
           <TextField
             autoFocus
             margin='dense'
             id='email'
-            label='Email Address'
+            label={t('email address')}
             fullWidth
             variant='standard'
             {...register('email')}
@@ -76,7 +74,7 @@ export default function FormDialog() {
           <TextField
             margin='dense'
             id='password'
-            label='Password'
+            label={t('password')}
             fullWidth
             variant='standard'
             {...register('password')}
@@ -85,8 +83,8 @@ export default function FormDialog() {
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDialog}>Cancel</Button>
-          <Button type='submit'>Sign Up</Button>
+          <Button onClick={closeDialog}>{t('cancel')}</Button>
+          <Button type='submit'>{t('sign up')}</Button>
         </DialogActions>
       </form>
     </>

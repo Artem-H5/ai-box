@@ -8,6 +8,7 @@ import Select, { SelectChangeEvent } from '@mui/material/Select';
 import IconButton from '@mui/material/IconButton';
 import SendIcon from '@mui/icons-material/Send';
 import { RingLoader } from 'react-spinners';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '@/app/contexts/AuthContext';
 import { db } from '@/firebase/config';
@@ -63,6 +64,7 @@ const ChatControls: React.FC<Props> = ({
   setIsLoading,
 }) => {
   const authContext = useAuth();
+  const { t } = useTranslation('common');
 
   const loadUserMemory = async (userId: string): Promise<MemoryFact[]> => {
     try {
@@ -324,7 +326,7 @@ const ChatControls: React.FC<Props> = ({
       name='chat-message'
       multiline
       maxRows={4}
-      placeholder='Ask me'
+      placeholder={t('ask me')}
       value={inputValue}
       onChange={(e) => setInputValue(e.target.value)}
       onKeyDown={handleKeyDown}
@@ -370,12 +372,12 @@ const ChatControls: React.FC<Props> = ({
                     },
                   }}
                 >
-                  <MenuItem value={'Default'}>⚙️ Default</MenuItem>
+                  <MenuItem value={'Default'}>⚙️ {t('default')}</MenuItem>
                   <MenuItem value={'Code Assistant'}>
-                    💻 Code Assistant
+                    💻 {t('code assistant')}
                   </MenuItem>
-                  <MenuItem value={'Creative'}>🎨 Creative</MenuItem>
-                  <MenuItem value={'Concise'}>✂️ Concise</MenuItem>
+                  <MenuItem value={'Creative'}>🎨 {t('creative')}</MenuItem>
+                  <MenuItem value={'Concise'}>✂️ {t('concise')}</MenuItem>
                 </Select>
               </FormControl>
               {isLoading ? (

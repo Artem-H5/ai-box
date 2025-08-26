@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '@/app/contexts/AuthContext';
 import { useDialog } from '@/app/contexts/DialogContext';
+import { useTranslation } from 'react-i18next';
 
 import {
   Box,
@@ -13,9 +14,18 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { Settings, Logout, DeleteForever } from '@mui/icons-material';
+import { Logout, DeleteForever } from '@mui/icons-material';
+import LanguageIcon from '@mui/icons-material/Language';
+
+import { MaterialUISwitch } from './style';
+import { detectLanguageByGeolocation } from '@/app/lib/geo';
 
 export default function AccountMenu() {
+  const { t, i18n } = useTranslation('common');
+  const initialLang = (i18n.resolvedLanguage ||
+    i18n.language ||
+    'en') as string;
+  const [lang, setLang] = React.useState<string>(initialLang);
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -29,10 +39,45 @@ export default function AccountMenu() {
   const authContext = useAuth();
   const user = authContext?.user;
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = window.localStorage.getItem('app.lang');
+      if (saved && saved !== i18n.language) {
+        setLang(saved);
+        i18n.changeLanguage(saved);
+      } else if (!saved) {
+        const detectByGeo = async () => {
+          const next = await detectLanguageByGeolocation();
+          if (next && next !== i18n.language) {
+            setLang(next);
+            i18n.changeLanguage(next);
+          }
+        };
+        detectByGeo();
+      }
+    }
+
+    const handleChanged = (lng: string) => {
+      const next = lng || 'en';
+      setLang(next);
+      try {
+        if (typeof window !== 'undefined') {
+          window.localStorage.setItem('app.lang', next);
+        }
+      } catch {}
+    };
+
+    i18n.on('languageChanged', handleChanged);
+    if (typeof i18n.language === 'string') setLang(i18n.language);
+    return () => {
+      i18n.off('languageChanged', handleChanged);
+    };
+  }, [i18n]);
+
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', textAlign: 'center' }}>
-        <Tooltip title='Account settings'>
+        <Tooltip title={t('account settings')}>
           <IconButton
             onClick={handleClick}
             size='small'
@@ -52,7 +97,6 @@ export default function AccountMenu() {
         id='account-menu'
         open={open}
         onClose={handleClose}
-        onClick={handleClose}
         slotProps={{
           paper: {
             elevation: 0,
@@ -87,31 +131,45 @@ export default function AccountMenu() {
         <Typography variant='body1' color='grey' m={1}>
           {user?.email}
         </Typography>
-        <MenuItem onClick={handleClose}>
-          <Avatar /> My account
+        <MenuItem disableRipple>
+          <ListItemIcon>
+            <LanguageIcon fontSize='small' />
+          </ListItemIcon>
+          {t('language')}: EN / UK
+          <MaterialUISwitch
+            checked={lang === 'uk'}
+            onChange={(_e, checked) => {
+              const next = checked ? 'uk' : 'en';
+              setLang(next);
+              i18n.changeLanguage(next);
+            }}
+            sx={{ ml: 'auto', my: 0, transform: 'scale(0.9)' }}
+          />
         </MenuItem>
         <Divider />
-        <MenuItem onClick={handleClose}>
-          <ListItemIcon>
-            <Settings fontSize='small' />
-          </ListItemIcon>
-          Settings
-        </MenuItem>
-        <MenuItem onClick={() => openDialog('signOutConfirm')}>
+        <MenuItem
+          onClick={() => {
+            handleClose();
+            openDialog('signOutConfirm');
+          }}
+        >
           <ListItemIcon>
             <Logout fontSize='small' />
           </ListItemIcon>
-          Logout
+          {t('logout')}
         </MenuItem>
         <Divider />
         <MenuItem
           sx={{ color: 'red' }}
-          onClick={() => openDialog('deleteConfirm')}
+          onClick={() => {
+            handleClose();
+            openDialog('deleteConfirm');
+          }}
         >
           <ListItemIcon>
             <DeleteForever fontSize='small' sx={{ color: 'red' }} />
           </ListItemIcon>
-          Delete your account
+          {t('delete account')}
         </MenuItem>
       </Menu>
     </>

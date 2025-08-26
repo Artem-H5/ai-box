@@ -8,21 +8,20 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
 import { useDialog } from '@/app/contexts/DialogContext';
+import { useTranslation } from 'react-i18next';
 
 export default function FormDialog() {
   const { closeDialog } = useDialog();
+  const { t } = useTranslation('common');
 
   return (
     <>
-      <DialogTitle>Sign Up</DialogTitle>
+      <DialogTitle>{t('sign up')}</DialogTitle>
       <DialogContent>
-        <DialogContentText>
-          We’ve sent a confirmation email. Please check your inbox and follow
-          the link to verify your account.
-        </DialogContentText>
+        <DialogContentText>{t('verify email info')}</DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button onClick={closeDialog}>OK</Button>
+        <Button onClick={closeDialog}>{t('ok')}</Button>
       </DialogActions>
     </>
   );

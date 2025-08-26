@@ -7,9 +7,11 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 
 import { useDialog } from '@/app/contexts/DialogContext';
+import { useTranslation } from 'react-i18next';
 
 export default function DeleteChat() {
   const { closeDialog, content } = useDialog();
+  const { t } = useTranslation('common');
   if (
     !content ||
     typeof content === 'string' ||
@@ -22,8 +24,7 @@ export default function DeleteChat() {
     <>
       <DialogContent sx={{ py: 3 }}>
         <DialogContentText sx={{ fontSize: 18, textAlign: 'center', mb: 2 }}>
-          Are you sure you want to delete{' '}
-          <span style={{ fontWeight: 'bold' }}>{content.chatName}</span>?
+          {t('delete chat confirm question', { chat: content.chatName })}
         </DialogContentText>
         <DialogContentText
           fontWeight='bold'
@@ -34,11 +35,11 @@ export default function DeleteChat() {
             color: 'text.secondary',
           }}
         >
-          You won’t be able to get it back later.
+          {t('delete chat warning')}
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: 2 }}>
-        <Button onClick={closeDialog}>Cancel</Button>
+        <Button onClick={closeDialog}>{t('cancel')}</Button>
         <Button
           type='submit'
           color='error'
@@ -48,7 +49,7 @@ export default function DeleteChat() {
             console.log('deletechat ', content);
           }}
         >
-          Delete
+          {t('delete')}
         </Button>
       </DialogActions>
     </>

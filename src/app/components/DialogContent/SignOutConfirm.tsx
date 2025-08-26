@@ -10,9 +10,11 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
 import { useDialog } from '@/app/contexts/DialogContext';
+import { useTranslation } from 'react-i18next';
 
 export default function FormDialog() {
   const { closeDialog } = useDialog();
+  const { t } = useTranslation('common');
 
   const handleSignOut = async () => {
     try {
@@ -29,11 +31,11 @@ export default function FormDialog() {
       <DialogTitle
         sx={{ fontWeight: 'bold', fontSize: 22, textAlign: 'center' }}
       >
-        Sign Out
+        {t('sign out')}
       </DialogTitle>
       <DialogContent sx={{ py: 3 }}>
         <DialogContentText sx={{ fontSize: 18, textAlign: 'center', mb: 2 }}>
-          Do you really want to sign out?
+          {t('sign out confirm question')}
         </DialogContentText>
         <DialogContentText
           sx={{
@@ -42,12 +44,12 @@ export default function FormDialog() {
             fontWeight: 500,
           }}
         >
-          You’ll need to sign in again to access your account.
+          {t('sign out info re-login')}
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: 2 }}>
         <Button onClick={closeDialog} variant='outlined'>
-          Cancel
+          {t('cancel')}
         </Button>
         <Button
           type='submit'
@@ -55,7 +57,7 @@ export default function FormDialog() {
           variant='contained'
           onClick={handleSignOut}
         >
-          Sign Out
+          {t('sign out')}
         </Button>
       </DialogActions>
     </>

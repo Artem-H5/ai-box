@@ -1,0 +1,37 @@
+{
+  "account settings": "Account settings",
+  "language": "Language",
+  "logout": "Log out",
+  "delete account": "Delete your account",
+
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "duplicate": "Duplicate",
+
+  "login": "Log in",
+  "sign up": "Sign up",
+  "sign out": "Sign out",
+  "email address": "Email address",
+  "password": "Password",
+  "ok": "OK",
+
+  "login instructions": "To log in to your account, please enter your email address and password.",
+  "no account question": "Don't have an account?",
+  "register instructions": "To create an account, please enter your email address and create a password. We will send you a confirmation email to complete your registration.",
+  "verify email info": "We've sent a confirmation email. Please check your inbox and follow the link to verify your account.",
+
+  "delete account confirm question": "Are you sure you want to delete your account?",
+  "delete account warning permanent": "This action is permanent and cannot be undone.",
+
+  "delete chat confirm question": "Are you sure you want to delete {{chat}}?",
+  "delete chat warning": "You won’t be able to get it back later.",
+
+  "ask me": "Ask me",
+  "default": "Default",
+  "code assistant": "Code Assistant",
+  "creative": "Creative",
+  "concise": "Concise",
+  "sign out confirm question": "Do you really want to sign out?",
+  "sign out info re-login": "You’ll need to sign in again to access your account."
+}

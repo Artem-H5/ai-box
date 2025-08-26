@@ -10,9 +10,11 @@ import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 
 import { useDialog } from '@/app/contexts/DialogContext';
+import { useTranslation } from 'react-i18next';
 
 export default function FormDialog() {
   const { closeDialog } = useDialog();
+  const { t } = useTranslation('common');
 
   const authUser = auth.currentUser;
 
@@ -35,11 +37,11 @@ export default function FormDialog() {
       <DialogTitle
         sx={{ fontWeight: 'bold', fontSize: 22, textAlign: 'center' }}
       >
-        Delete Account
+        {t('delete account')}
       </DialogTitle>
       <DialogContent sx={{ py: 3 }}>
         <DialogContentText sx={{ fontSize: 18, textAlign: 'center', mb: 2 }}>
-          Are you sure you want to delete your account?
+          {t('delete account confirm question')}
         </DialogContentText>
         <DialogContentText
           fontWeight='bold'
@@ -50,13 +52,13 @@ export default function FormDialog() {
             color: 'error.main',
           }}
         >
-          This action is permanent and cannot be undone.
+          {t('delete account warning permanent')}
         </DialogContentText>
       </DialogContent>
       <DialogActions sx={{ justifyContent: 'center', pb: 2 }}>
-        <Button onClick={closeDialog}>Cancel</Button>
+        <Button onClick={closeDialog}>{t('cancel')}</Button>
         <Button type='submit' color='error' onClick={handleDeleteAccount}>
-          Delete Account
+          {t('delete account')}
         </Button>
       </DialogActions>
     </>

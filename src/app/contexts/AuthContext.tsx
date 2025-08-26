@@ -2,6 +2,7 @@
 import { onAuthStateChanged } from 'firebase/auth';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { auth } from '@/firebase/auth';
+import '@/i18n';
 
 type AuthContextType = {
   user: import('firebase/auth').User | null;

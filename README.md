@@ -6,9 +6,13 @@
 
 ## ✨ Features
 
-- Chat interface with user input and streamed GPT response
+- Chat interface with user input
 - Authentication with Firebase Auth
 - Message history saved in Firestore (Firebase)
+- User memory: persist useful facts and inject them for context‑aware replies
+- Context‑aware answers leveraging stored memory
+- Per‑chat tone customization (Default, Code Assistant, Creative, Concise)
+- Language switcher (EN/UK) with localStorage persistence and geo fallback
 - Fully typed codebase (TypeScript)
 - Clean and modular architecture
 
@@ -19,6 +23,7 @@
 - React (Next.js) + TypeScript
 - Firebase (Auth, Firestore)
 - OpenAI API (GPT)
+- i18next + react-i18next (localization)
 - Vercel (optional deployment)
 
 ---
@@ -67,6 +72,19 @@ Open [http://localhost:3000](http://localhost:3000) with your browser.
 
 ---
 
+## 🌐 Localization (i18n)
+
+- Language switcher (EN/UK) in Account menu, with localStorage persistence and geolocation fallback (UA → uk, else en).
+- Translation files:
+  - `src/locales/en/common.json`
+  - `src/locales/uk/common.json`
+- Usage in code:
+  - `const { t } = useTranslation('common')`
+  - `t('key')`
+- Add a language: create `src/locales/<lang>/common.json`, mirror keys, and expose it in the UI if needed.
+
+---
+
 ## 📸 Screenshots
 
-_(Coming soon — basic chat interface with dark theme and streaming messages)_
+_(Coming soon — basic chat interface with dark theme)_

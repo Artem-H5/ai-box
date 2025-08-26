@@ -10,6 +10,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FileCopyIcon from '@mui/icons-material/FileCopy';
+import { useTranslation } from 'react-i18next';
 
 type Props = {
   chatId: string | null;
@@ -35,6 +36,7 @@ const ChatActionsMenu: React.FC<Props> = ({
   const authContext = useAuth();
   const userId = authContext?.user?.uid;
   const { openDialog } = useDialog();
+  const { t } = useTranslation('common');
 
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -90,11 +92,11 @@ const ChatActionsMenu: React.FC<Props> = ({
       <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
         <MenuItem onClick={handleClose} disableRipple>
           <EditIcon />
-          Edit
+          {t('edit')}
         </MenuItem>
         <MenuItem onClick={handleClose} disableRipple>
           <FileCopyIcon />
-          Duplicate
+          {t('duplicate')}
         </MenuItem>
         <Divider sx={{ my: 0.5 }} />
         <MenuItem
@@ -114,7 +116,7 @@ const ChatActionsMenu: React.FC<Props> = ({
           sx={{ color: 'error.main' }}
         >
           <DeleteIcon />
-          Delete
+          {t('delete')}
         </MenuItem>
       </Menu>
     </div>
