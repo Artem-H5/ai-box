@@ -25,7 +25,7 @@
   "delete account warning permanent": "This action is permanent and cannot be undone.",
 
   "delete chat confirm question": "Are you sure you want to delete {{chat}}?",
-  "delete chat warning": "You won’t be able to get it back later.",
+  "delete chat warning": "You won't be able to get it back later.",
 
   "ask me": "Ask me",
   "default": "Default",
@@ -33,5 +33,5 @@
   "creative": "Creative",
   "concise": "Concise",
   "sign out confirm question": "Do you really want to sign out?",
-  "sign out info re-login": "You’ll need to sign in again to access your account."
+  "sign out info re-login": "You'll need to sign in again to access your account."
 }
