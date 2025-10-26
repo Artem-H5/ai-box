@@ -1,0 +1,37 @@
+{
+  "account settings": "Налаштування акаунта",
+  "language": "Мова",
+  "logout": "Вийти",
+  "delete account": "Видалити акаунт",
+
+  "cancel": "Скасувати",
+  "delete": "Видалити",
+  "edit": "Редагувати",
+  "duplicate": "Дублювати",
+
+  "login": "Увійти",
+  "sign up": "Зареєструватись",
+  "sign out": "Вийти",
+  "email address": "Електронна пошта",
+  "password": "Пароль",
+  "ok": "OK",
+
+  "login instructions": "Щоб увійти в акаунт, введіть адресу електронної пошти та пароль.",
+  "no account question": "Немає акаунта?",
+  "register instructions": "Щоб створити акаунт, введіть адресу електронної пошти і пароль. Ми надішлемо лист для підтвердження реєстрації.",
+  "verify email info": "Ми надіслали лист для підтвердження. Перевірте пошту і перейдіть за посиланням для верифікації акаунта.",
+
+  "delete account confirm question": "Ви впевнені, що хочете видалити свій акаунт?",
+  "delete account warning permanent": "Цю дію не можна скасувати.",
+
+  "delete chat confirm question": "Видалити {{chat}}?",
+  "delete chat warning": "Ви не зможете відновити чат пізніше.",
+
+  "ask me": "Запитай мене",
+  "default": "Стандартний",
+  "code assistant": "Помічник з коду",
+  "creative": "Креативний",
+  "concise": "Лаконічний",
+  "sign out confirm question": "Ви впевнені, що хочете вийти?",
+  "sign out info re-login": "Щоб отримати доступ до акаунта, доведеться знову увійти."
+}
