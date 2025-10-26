@@ -1,6 +1,7 @@
 # AI Chat App (LLM + Firebase)
 
-🧠 A fully featured AI-powered chat app built with React, TypeScript, Firebase, and OpenAI API.
+🧠 AI-powered chat application built with React (Next.js), TypeScript, Firebase, and OpenAI API.
+Features persistent memory, tone customization, and multi-language support.
 
 ---
 
@@ -8,10 +9,10 @@
 
 - Chat interface with user input
 - Authentication with Firebase Auth
-- Message history saved in Firestore (Firebase)
-- User memory: persist useful facts and inject them for context‑aware replies
-- Context‑aware answers leveraging stored memory
-- Per‑chat tone customization (Default, Code Assistant, Creative, Concise)
+- Message history saved in Firestore
+- User memory for context-aware replies
+- Persistent user memory across sessions (remembers user data and preferences)
+- Per-chat tone customization: Default, Code Assistant, Creative, Concise
 - Language switcher (EN/UK) with localStorage persistence and geo fallback
 - Fully typed codebase (TypeScript)
 - Clean and modular architecture
@@ -23,8 +24,19 @@
 - React (Next.js) + TypeScript
 - Firebase (Auth, Firestore)
 - OpenAI API (GPT)
+- Material UI (core styling and components)
 - i18next + react-i18next (localization)
 - Vercel (optional deployment)
+
+---
+
+## ✅ Testing & CI
+
+- Unit tests written with **Jest**
+- Automated test suite runs on every push via **GitHub Actions**
+- Ensures stable builds and guards against regression
+
+[![CI](https://github.com/Artem-H5/ai-box/actions/workflows/nextjs-ci.yml/badge.svg)](https://github.com/Artem-H5/ai-box/actions)
 
 ---
 
@@ -33,7 +45,7 @@
 1. Clone the repo:
 
 ```bash
-git clone https://github.com/yourname/ai-chat-demo.git
+git clone https://github.com/Artem-H5/ai-box.git
 ```
 
 2. Install dependencies:
@@ -74,17 +86,34 @@ Open [http://localhost:3000](http://localhost:3000) with your browser.
 
 ## 🌐 Localization (i18n)
 
-- Language switcher (EN/UK) in Account menu, with localStorage persistence and geolocation fallback (UA → uk, else en).
-- Translation files:
-  - `src/locales/en/common.json`
-  - `src/locales/uk/common.json`
-- Usage in code:
-  - `const { t } = useTranslation('common')`
-  - `t('key')`
-- Add a language: create `src/locales/<lang>/common.json`, mirror keys, and expose it in the UI if needed.
+- EN / UK switcher in the Account menu
+- Persists language via localStorage
+- Geo fallback (UA → uk, else en)
+  Add a language:
+
+```bash
+src/locales/<lang>/common.json
+```
+
+---
+
+## ⚠️ Known Limitations
+
+- No mobile layout yet
+- No image upload or tool-specific responses (e.g. DALL-E, Code Interpreter)
+- No error UI for failed API responses
+- Basic and minimal UI/UX (work in progress)
+
+These features are planned for future iterations. Active development is ongoing.
 
 ---
 
 ## 📸 Screenshots
 
 _(Coming soon — basic chat interface with dark theme)_
+
+---
+
+## ✅ Why this project
+
+Built as a personal exploration of LLM integration, stateful chat design, and user experience with persistent AI memory.
